@@ -3,10 +3,10 @@ package api
 import (
 	"time"
 
+	"github.com/Mr-xiaotian/CelestialGrow/pkg/display"
 	"github.com/Mr-xiaotian/CelestialGrow/pkg/farm"
 	"github.com/Mr-xiaotian/CelestialGrow/pkg/plot"
 	"github.com/Mr-xiaotian/CelestialGrow/pkg/reporter"
-	"github.com/Mr-xiaotian/CelestialGrow/pkg/scarecrow"
 )
 
 // Farm 是对外暴露的农场类型。
@@ -28,7 +28,10 @@ type PlotNode = plot.PlotNode
 type Option = plot.Option
 
 // PrintWatcher 是对外暴露的标准输出进度观察者类型。
-type PrintWatcher = scarecrow.PrintWatcher
+type PrintWatcher = display.PrintWatcher
+
+// Progress 是对外暴露的单行进度展示类型。
+type Progress = display.Progress
 
 // Report 是对外暴露的远程上报配置类型。
 type Report = reporter.Config
@@ -55,7 +58,12 @@ func NewRoutePlot[S any, Y any](name string, cultivator func(S) (map[string]Y, e
 
 // NewPrintWatcher 创建一个把事件进度打印到标准输出的观察者，name 用作输出前缀。
 func NewPrintWatcher(name string) *PrintWatcher {
-	return scarecrow.NewPrintWatcher(name)
+	return display.NewPrintWatcher(name)
+}
+
+// NewProgress 创建一个单行进度展示器，需通过 AttachTo 注册到 Farm 或 Plot。
+func NewProgress(name string, opts ...display.ProgressOption) *Progress {
+	return display.NewProgress(name, opts...)
 }
 
 var (
@@ -66,6 +74,9 @@ var (
 		return plot.WithRetryDelay(fn)
 	}
 	WithRetryIf = plot.WithRetryIf
+
+	// WithProgressBarWidth 设置进度条格数。
+	WithProgressBarWidth = display.WithProgressBarWidth
 )
 
 // WithPruneIf 设置修剪谓词：返回 true 的种子不经过培育直接终结为 prune。

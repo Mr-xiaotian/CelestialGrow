@@ -1,24 +1,26 @@
-package scarecrow
+package display
 
 import (
 	"bytes"
 	"strings"
 	"testing"
+
+	"github.com/Mr-xiaotian/CelestialGrow/pkg/scarecrow"
 )
 
 func TestPrintWatcherReportsProgress(t *testing.T) {
 	var out bytes.Buffer
 	watcher := newPrintWatcher(&out, "demo")
 
-	events := []Event{
-		PlotStartEvent{},
-		SeedInputEvent{},
-		SeedInputEvent{},
-		SeedInputEvent{},
-		SeedRipenEvent{},
-		SeedWitherEvent{},
-		SeedPruneEvent{},
-		PlotEndEvent{},
+	events := []scarecrow.Event{
+		scarecrow.PlotStartEvent{},
+		scarecrow.SeedInputEvent{},
+		scarecrow.SeedInputEvent{},
+		scarecrow.SeedInputEvent{},
+		scarecrow.SeedRipenEvent{},
+		scarecrow.SeedWitherEvent{},
+		scarecrow.SeedPruneEvent{},
+		scarecrow.PlotEndEvent{},
 	}
 	for _, event := range events {
 		if err := watcher.OnEvent(event); err != nil {
@@ -48,12 +50,12 @@ func TestPrintWatcherIgnoresFarmAndSealEvents(t *testing.T) {
 	var out bytes.Buffer
 	watcher := newPrintWatcher(&out, "demo")
 
-	for _, event := range []Event{
-		FarmStartEvent{},
-		FarmEndEvent{},
-		SeedReplantEvent{},
-		SealInputEvent{},
-		SealMergeEvent{},
+	for _, event := range []scarecrow.Event{
+		scarecrow.FarmStartEvent{},
+		scarecrow.FarmEndEvent{},
+		scarecrow.SeedReplantEvent{},
+		scarecrow.SealInputEvent{},
+		scarecrow.SealMergeEvent{},
 	} {
 		if err := watcher.OnEvent(event); err != nil {
 			t.Fatalf("OnEvent(%T) = %v", event, err)

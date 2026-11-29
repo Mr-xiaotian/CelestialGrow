@@ -1,10 +1,14 @@
-package scarecrow
+// Package display 提供运行期进度的终端展示工具：
+// 逐事件打印与单行进度条。
+package display
 
 import (
 	"fmt"
 	"io"
 	"os"
 	"sync"
+
+	"github.com/Mr-xiaotian/CelestialGrow/pkg/scarecrow"
 )
 
 // PrintWatcher 把事件进度打印到标准输出，适合本地调试与演示。
@@ -32,37 +36,38 @@ func newPrintWatcher(out io.Writer, name string) *PrintWatcher {
 }
 
 // OnEvent 根据事件类型打印进度。
-func (p *PrintWatcher) OnEvent(event Event) error {
+func (p *PrintWatcher) OnEvent(event scarecrow.Event) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
 	switch event.(type) {
-	case PlotStartEvent:
+	case scarecrow.PlotStartEvent:
 		p.printf("start total=%d", p.total)
 
-	case PlotEndEvent:
+	case scarecrow.PlotEndEvent:
 		p.printf(
 			"finish total=%d, skipped=%d, succeeded=%d, failed=%d",
 			p.total, p.skipped, p.succeeded, p.failed,
 		)
 
-	case SeedInputEvent:
+	case scarecrow.SeedInputEvent:
 		p.total++
 		p.printf("total=%d(+1)", p.total)
 
-	case SeedRipenEvent:
+	case scarecrow.SeedRipenEvent:
 		p.succeeded++
 		p.printf("succeeded=%d(+1), total=%d", p.succeeded, p.total)
 
-	case SeedWitherEvent:
+	case scarecrow.SeedWitherEvent:
 		p.failed++
 		p.printf("failed=%d(+1), total=%d", p.failed, p.total)
 
-	case SeedPruneEvent:
+	case scarecrow.SeedPruneEvent:
 		p.skipped++
 		p.printf("skipped=%d(+1), total=%d", p.skipped, p.total)
 
-	case FarmStartEvent, FarmEndEvent, SeedReplantEvent, SealInputEvent, SealMergeEvent:
+	case scarecrow.FarmStartEvent, scarecrow.FarmEndEvent,
+		scarecrow.SeedReplantEvent, scarecrow.SealInputEvent, scarecrow.SealMergeEvent:
 		// 与 CelestialFlow 的 PrintObserver 一致，只关注节点与任务进度。
 	}
 

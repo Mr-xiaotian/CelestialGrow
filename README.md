@@ -20,7 +20,7 @@
 - 基于事件 ID 的任务生命周期追踪
 - 基于 SQLite 的状态快照持久化
 - 基于文件的结构化运行日志
-- 事件驱动的可观测性（`pkg/scarecrow` 的 `Hub`、`MetricsWatcher`、`PrintWatcher`）
+- 事件驱动的可观测性（`pkg/scarecrow` 的 `Hub`、`MetricsWatcher`，以及 `pkg/display` 的 `PrintWatcher`、`Progress`）
 - 运行期资源装配层 `pkg/assembly`
 - 一个统一的对外入口包 `pkg/api`
 
@@ -183,14 +183,15 @@ func main() {
 - **图级调度**：`Farm` 统一管理节点注册、连边、源节点 seal 与整体运行；`Run` 阻塞式跑完整图，`Start` 则把控制权交给调用方
 - **运行期注入**：`Farm.InjectTasks` / `Farm.InjectTerminations` 可在 `Start` 阻塞期间动态加种子或终止节点
 - **生命周期持久化**：默认将事件图和状态快照写入 SQLite
-- **可观测性**：`scarecrow.Hub` 统一分发事件，内置 `MetricsWatcher`（指标）、`PrintWatcher`（标准输出进度）以及由 `assembly` 装配的日志 / 生命周期 watcher
+- **可观测性**：`scarecrow.Hub` 统一分发事件，`display` 提供 `PrintWatcher`（逐事件打印）与 `Progress`（单行进度），日志 / 生命周期 watcher 由 `assembly` 装配
 
 ## 包说明（Packages）
 
 - `pkg/api`: 对外统一入口，封装 `Farm`、`SinglePlot`、`SplitPlot`、`RoutePlot`、`PlotNode` 以及全部配置项（含泛型 `WithPruneIf`）
 - `pkg/farm`: 图结构（`OrderGraph`）、节点注册、超边连接、结构渲染与整体调度
 - `pkg/plot`: 泛型任务节点（`SinglePlot`/`SplitPlot`/`RoutePlot`）、共享运行骨架 `basePlot`、并发执行、重试、修剪与上下游数据传播
-- `pkg/scarecrow`: 运行期事件模型（`Event` 及 Farm/Plot/Seed/Seal 事件）、`Watcher` 接口、分发中心 `Hub`、`MetricsWatcher` 指标与 `PrintWatcher` 打印观察者
+- `pkg/scarecrow`: 运行期事件模型（`Event` 及 Farm/Plot/Seed/Seal 事件）、`Watcher` 接口、分发中心 `Hub` 与 `MetricsWatcher` 指标
+- `pkg/display`: 终端展示工具，包含逐事件打印的 `PrintWatcher` 与单行进度的 `Progress`
 - `pkg/assembly`: 运行期资源装配，创建并启动指标 / 生命周期 / 日志观察者并注册到 `Hub`，通过 `Resources.Stop` 统一回收
 - `pkg/persist`: 生命周期 SQLite 与结构化运行日志的 watcher、记录处理器与查询接口
 - `pkg/funnel`: 通用异步记录生产 / 消费基础设施（`Inlet` / `Spout`）
@@ -205,10 +206,7 @@ func main() {
 ```go
 package main
 
-import (
-	grow "github.com/Mr-xiaotian/CelestialGrow/pkg/api"
-	"github.com/Mr-xiaotian/CelestialGrow/pkg/scarecrow"
-)
+import grow "github.com/Mr-xiaotian/CelestialGrow/pkg/api"
 
 func main() {
 	root := grow.NewSinglePlot("root", func(seed int) (int, error) {
@@ -225,12 +223,21 @@ func main() {
 	if err := farm.Connect([]grow.PlotNode{root}, []grow.PlotNode{head}); err != nil {
 		panic(err)
 	}
-	if err := farm.AddWatcher(scarecrow.NewPrintWatcher("farm")); err != nil {
+	if err := farm.AddWatcher(grow.NewPrintWatcher("farm")); err != nil {
 		panic(err)
 	}
 	if err := farm.Run(map[string][]any{"root": {1, 2, 3}}, "INFO", nil); err != nil {
 		panic(err)
 	}
+}
+```
+
+需要单行进度条时改用 `Progress`，它同时是 watcher 与 ticker，用 `AttachTo` 一次注册即可。刷新率跟随节拍时钟（默认 1s），非终端输出只在结束时打印一行终态：
+
+```go
+progress := grow.NewProgress("farm")
+if err := progress.AttachTo(farm); err != nil {
+	panic(err)
 }
 ```
 
@@ -306,6 +313,7 @@ func main() {
 pkg/
   api/        # 对外统一入口
   assembly/   # 运行期资源装配
+  display/    # 终端展示（打印与进度条）
   farm/       # 图结构与调度
   funnel/     # 通用异步消费基础设施
   metronome/  # 节拍时钟与 ticker 分发

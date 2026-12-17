@@ -118,7 +118,7 @@ func TestSyntheticLifecycleFeedsMetrics(t *testing.T) {
 		PlotStartEvent{Plot: "b", Tenders: 1, StartTime: now},
 		SeedInputEvent{Plot: "a", Seed: 1, SeedRepr: "1", SeedID: 1, Time: now},
 		SeedInputEvent{Plot: "a", Seed: 2, SeedRepr: "2", SeedID: 2, Time: now},
-		SeedReplantEvent{Plot: "a", Seed: 1, SeedRepr: "1", Err: errors.New("retry"), FailTimes: 1, SeedID: 1, Time: now},
+		SeedReplantEvent{Plot: "a", Seed: 1, SeedRepr: "1", Err: errors.New("retry"), WitherTimes: 1, SeedID: 1, Time: now},
 		SeedRipenEvent{Plot: "a", Seed: 1, SeedRepr: "1", Fruit: 10, FruitRepr: "10", SeedID: 1, FruitID: 3, Time: now},
 		SeedPruneEvent{Plot: "a", Seed: 2, SeedRepr: "2", SeedID: 2, PruneID: 4, Time: now},
 		SeedInputEvent{Plot: "b", From: "a", Seed: 10, SeedRepr: "10", SeedID: 5, Parents: []int{3}, Time: now},
@@ -211,14 +211,14 @@ func TestEventsCarryPayloadAndIDs(t *testing.T) {
 			Time:     time.Unix(101, 0),
 		},
 		SeedReplantEvent{
-			Plot:      "a",
-			Seed:      seed,
-			SeedRepr:  "seed",
-			Err:       boom,
-			FailTimes: 2,
-			DelayTime: 500 * time.Millisecond,
-			SeedID:    1,
-			Time:      time.Unix(102, 0),
+			Plot:        "a",
+			Seed:        seed,
+			SeedRepr:    "seed",
+			Err:         boom,
+			WitherTimes: 2,
+			DelayTime:   500 * time.Millisecond,
+			SeedID:      1,
+			Time:        time.Unix(102, 0),
 		},
 		SeedInputEvent{
 			Plot:     "b",
@@ -265,8 +265,8 @@ func TestEventsCarryPayloadAndIDs(t *testing.T) {
 	if !ok {
 		t.Fatalf("got[2] = %T, want SeedReplantEvent", got[2])
 	}
-	if retry.FailTimes != 2 {
-		t.Fatalf("retry fail times = %d, want 2", retry.FailTimes)
+	if retry.WitherTimes != 2 {
+		t.Fatalf("retry wither times = %d, want 2", retry.WitherTimes)
 	}
 	if retry.DelayTime != 500*time.Millisecond {
 		t.Fatalf("retry delay time = %v, want 500ms", retry.DelayTime)

@@ -15,7 +15,7 @@ type plotOptions struct {
 	numTenders int
 	chanSize   int
 	maxRetries int
-	retryDelay func(failTimes int) time.Duration
+	retryDelay func(witherTimes int) time.Duration
 	retryIf    func(error) bool
 	pruneIf    func(any) bool
 }
@@ -28,7 +28,7 @@ func defaultOptions() plotOptions {
 		numTenders: runtime.NumCPU(),
 		chanSize:   runtime.NumCPU(),
 		maxRetries: 1,
-		retryDelay: func(failTimes int) time.Duration { return 0 },
+		retryDelay: func(witherTimes int) time.Duration { return 0 },
 		retryIf:    func(error) bool { return true },
 	}
 }
@@ -58,9 +58,9 @@ func WithMaxRetries(n int) Option {
 	}
 }
 
-// WithRetryDelay 设置重试间隔策略。failTimes 从 1 开始递增，表示第几次失败后的等待时长。
-// 仅在失败且还会继续重试时调用。
-func WithRetryDelay(fn func(failTimes int) time.Duration) Option {
+// WithRetryDelay 设置重试间隔策略。witherTimes 从 1 开始递增，表示第几次枯萎后的等待时长。
+// 仅在枯萎且还会继续重试时调用。
+func WithRetryDelay(fn func(witherTimes int) time.Duration) Option {
 	return func(o *plotOptions) {
 		o.retryDelay = fn
 	}

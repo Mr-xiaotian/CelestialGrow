@@ -135,13 +135,13 @@ func (SeedPruneEvent) isEvent() {}
 
 // SeedReplantEvent 种子补种（重试）事件。
 type SeedReplantEvent struct {
-	Plot     string    // Plot 名称
-	Seed     any       // 原始种子数据
-	SeedRepr string    // 种子的可读表示
-	Err      error     // 导致重试的错误
-	Attempt  int       // 已重试次数，从 1 开始
-	SeedID   int       // 种子输入事件 ID
-	Time     time.Time // 重试时间
+	Plot      string    // Plot 名称
+	Seed      any       // 原始种子数据
+	SeedRepr  string    // 种子的可读表示
+	Err       error     // 导致重试的错误
+	FailTimes int       // 累计失败次数，从 1 开始
+	SeedID    int       // 种子输入事件 ID
+	Time      time.Time // 重试时间
 }
 
 // isEvent 标记 SeedReplantEvent 实现 Event。

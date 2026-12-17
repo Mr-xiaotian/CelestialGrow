@@ -201,8 +201,8 @@ func (l *LogWatcher) OnEvent(event scarecrow.Event) error {
 		return l.log(
 			"WARNING",
 			fmt.Sprintf(
-				"In '%s', Seed %s attempt %d withered: %v. Replanting. [%d*]",
-				ev.Plot, ev.SeedRepr, ev.Attempt, ev.Err, ev.SeedID,
+				"In '%s', Seed %s failed #%d: %v. Replanting. [%d*]",
+				ev.Plot, ev.SeedRepr, ev.FailTimes, ev.Err, ev.SeedID,
 			),
 			ev.Time,
 		)

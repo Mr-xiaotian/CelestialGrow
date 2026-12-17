@@ -70,7 +70,7 @@ var (
 	WithTenders    = plot.WithTenders
 	WithChanSize   = plot.WithChanSize
 	WithMaxRetries = plot.WithMaxRetries
-	WithRetryDelay = func(fn func(int) time.Duration) Option {
+	WithRetryDelay = func(fn func(failTimes int) time.Duration) Option {
 		return plot.WithRetryDelay(fn)
 	}
 	WithRetryIf = plot.WithRetryIf

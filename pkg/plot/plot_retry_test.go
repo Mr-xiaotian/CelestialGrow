@@ -109,7 +109,7 @@ func TestPlot_RetryDelay(t *testing.T) {
 	plot := plot.NewSinglePlot("test_retry_delay", cultivator,
 		plot.WithTenders(1),
 		plot.WithMaxRetries(2),
-		plot.WithRetryDelay(func(attempt int) time.Duration {
+		plot.WithRetryDelay(func(failTimes int) time.Duration {
 			return 100 * time.Millisecond
 		}),
 	)

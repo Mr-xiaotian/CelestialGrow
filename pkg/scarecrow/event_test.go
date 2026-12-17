@@ -216,6 +216,7 @@ func TestEventsCarryPayloadAndIDs(t *testing.T) {
 			SeedRepr:  "seed",
 			Err:       boom,
 			FailTimes: 2,
+			DelayTime: 500 * time.Millisecond,
 			SeedID:    1,
 			Time:      time.Unix(102, 0),
 		},
@@ -266,6 +267,9 @@ func TestEventsCarryPayloadAndIDs(t *testing.T) {
 	}
 	if retry.FailTimes != 2 {
 		t.Fatalf("retry fail times = %d, want 2", retry.FailTimes)
+	}
+	if retry.DelayTime != 500*time.Millisecond {
+		t.Fatalf("retry delay time = %v, want 500ms", retry.DelayTime)
 	}
 	if !errors.Is(retry.Err, boom) {
 		t.Fatalf("retry error = %v, want boom", retry.Err)

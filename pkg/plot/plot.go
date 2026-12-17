@@ -399,17 +399,19 @@ func (p *basePlot[S, F, Y]) tend(seedPayload runtime.Payload[S], sem chan struct
 			break
 		}
 		if failTimes <= p.maxRetries {
+			delayTime := p.retryDelay(failTimes)
 			p.watcherHub.OnEvent(scarecrow.SeedReplantEvent{
 				Plot:      p.name,
 				Seed:      seed,
 				SeedRepr:  seedRepr,
 				Err:       err,
 				FailTimes: failTimes,
+				DelayTime: delayTime,
 				SeedID:    seedID,
 				Time:      time.Now(),
 			})
+			time.Sleep(delayTime)
 		}
-		time.Sleep(p.retryDelay(failTimes))
 	}
 
 	if err != nil {

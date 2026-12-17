@@ -59,7 +59,7 @@ func WithMaxRetries(n int) Option {
 }
 
 // WithRetryDelay 设置重试间隔策略。failTimes 从 1 开始递增，表示第几次失败后的等待时长。
-// 每次可重试的失败后都会调用，包括重试次数耗尽的那次失败。
+// 仅在失败且还会继续重试时调用。
 func WithRetryDelay(fn func(failTimes int) time.Duration) Option {
 	return func(o *plotOptions) {
 		o.retryDelay = fn

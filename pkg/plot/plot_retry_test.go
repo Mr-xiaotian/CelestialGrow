@@ -41,6 +41,7 @@ func TestPlot_RetrySuccess(t *testing.T) {
 // 重试耗尽仍失败。
 func TestPlot_RetryExhausted(t *testing.T) {
 	var attempts atomic.Int32
+	var delayCalls atomic.Int32
 	cultivator := func(seed int) (int, error) {
 		attempts.Add(1)
 		return 0, errors.New("permanent error")
@@ -49,6 +50,10 @@ func TestPlot_RetryExhausted(t *testing.T) {
 	plot := plot.NewSinglePlot("test_retry_exhausted", cultivator,
 		plot.WithTenders(1),
 		plot.WithMaxRetries(2),
+		plot.WithRetryDelay(func(failTimes int) time.Duration {
+			delayCalls.Add(1)
+			return 0
+		}),
 	)
 	plot.Run([]int{1}, "INFO")
 	records := mustHarvest(t, plot)
@@ -61,6 +66,9 @@ func TestPlot_RetryExhausted(t *testing.T) {
 	}
 	if attempts.Load() != 3 {
 		t.Errorf("expected 3 attempts (1 + 2 retries), got %d", attempts.Load())
+	}
+	if delayCalls.Load() != 2 {
+		t.Errorf("expected 2 retry delays (none after exhausted failure), got %d", delayCalls.Load())
 	}
 }
 
